@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor Torcida Organizada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .description {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        .input-section, .output-section {
+            margin-bottom: 30px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #fdbb2d;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1rem;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #ff5722;
+            box-shadow: 0 0 10px rgba(255, 87, 34, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(to right, #ff5722, #fdbb2d);
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .output-text {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 100px;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            border: 2px dashed #fdbb2d;
+        }
+        
+        .audio-controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .example {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .example h3 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CONVERSOR TORCIDA ORGANIZADA</h1>
+        
+        <p class="description">
+            Transforme qualquer texto no estilo de uma torcida organizada! 
+            Digite seu texto abaixo e clique em "Converter" para ver e ouvir como ficaria.
+        </p>
+        
+        <div class="input-section">
+            <label for="inputText">Digite seu texto:</label>
+            <textarea id="inputText" placeholder="Ex: o litrão voltou!">ooooooooh o litraço volteouuuuu</textarea>
+            
+            <div class="controls">
+                <button id="convertBtn">Converter Texto</button>
+                <button id="playBtn">Ouvir Torcida</button>
+                <button id="clearBtn">Limpar Tudo</button>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <label for="outputText">Texto Convertido:</label>
+            <div id="outputText" class="output-text">
+                O texto convertido aparecerá aqui...
+            </div>
+            
+            <div class="audio-controls">
+                <button id="stopBtn">Parar Áudio</button>
+            </div>
+        </div>
+        
+        <div class="example">
+            <h3>Exemplo:</h3>
+            <p><strong>Texto original:</strong> "vamos time!"</p>
+            <p><strong>Texto convertido:</strong> "VAAAMOOOOS TIIIMEEEE!"</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const convertBtn = document.getElementById('convertBtn');
+            const playBtn = document.getElementById('playBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            let audioContext;
+            let isPlaying = false;
+            let oscillator;
+            
+            // Função para converter o texto
+            function convertToCheerText(text) {
+                // Divide o texto em palavras
+                const words = text.split(' ');
+                
+                // Processa cada palavra
+                const convertedWords = words.map(word => {
+                    // Se a palavra tiver mais de 3 caracteres
+                    if (word.length > 3) {
+                        // Mantém as primeiras letras e estica as vogais no final
+                        const firstPart = word.substring(0, Math.floor(word.length / 2));
+                        const lastPart = word.substring(Math.floor(word.length / 2));
+                        
+                        // Estica as vogais da última parte
+                        let stretchedLastPart = lastPart.replace(/[aeiou]/gi, match => {
+                            // Repete a vogal de 3 a 6 vezes aleatoriamente
+                            const repeatCount = Math.floor(Math.random() * 4) + 3;
+                            return match.repeat(repeatCount);
+                        });
+                        
+                        // Combina as partes
+                        return firstPart + stretchedLastPart.toUpperCase();
+                    } else {
+                        // Para palavras curtas, apenas coloca em maiúsculas
+                        return word.toUpperCase();
+                    }
+                });
+                
+                // Junta as palavras convertidas
+                return convertedWords.join(' ');
+            }
+            
+            // Função para tocar o áudio da torcida
+            function playCheerAudio(text) {
+                if (isPlaying) {
+                    stopAudio();
+                    return;
+                }
+                
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                isPlaying = true;
+                playBtn.textContent = 'Parar Áudio';
+                
+                // Divide o texto em palavras
+                const words = text.split(' ');
+                let currentWordIndex = 0;
+                
+                function playNextWord() {
+                    if (currentWordIndex >= words.length || !isPlaying) {
+                        stopAudio();
+                        return;
+                    }
+                    
+                    const word = words[currentWordIndex];
+                    
+                    // Cria múltiplos osciladores para simular várias vozes
+                    const voiceCount = 3 + Math.floor(Math.random() * 3); // Entre 3 e 5 vozes
+                    
+                    for (let i = 0; i < voiceCount; i++) {
+                        setTimeout(() => {
+                            if (!isPlaying) return;
+                            
+                            // Cria um oscilador para cada "voz"
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            
+                            // Configurações aleatórias para cada voz
+                            const frequency = 200 + Math.random() * 100; // Frequência base
+                            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                            
+                            // Tipo de onda aleatório
+                            const waveTypes = ['sine', 'square', 'sawtooth'];
+                            oscillator.type = waveTypes[Math.floor(Math.random() * waveTypes.length)];
+                            
+                            // Ganho aleatório
+                            const gainValue = 0.1 + Math.random() * 0.2;
+                            gainNode.gain.setValueAtTime(gainValue, audioContext.currentTime);
+                            
+                            // Envelope de ganho
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                            
+                            // Inicia e para o oscilador
+                            oscillator.start(audioContext.currentTime);
+                            oscillator.stop(audioContext.currentTime + 0.5);
+                            
+                        }, i * 50); // Pequeno atraso entre as vozes
+                    }
+                    
+                    currentWordIndex++;
+                    
+                    // Agenda a próxima palavra
+                    if (currentWordIndex < words.length) {
+                        const delay = 500 + Math.random() * 300; // Delay aleatório entre palavras
+                        setTimeout(playNextWord, delay);
+                    } else {
+                        // Última palavra, para após um delay
+                        setTimeout(() => {
+                            stopAudio();
+                        }, 1000);
+                    }
+                }
+                
+                // Inicia a reprodução
+                playNextWord();
+            }
+            
+            // Função para parar o áudio
+            function stopAudio() {
+                isPlaying = false;
+                playBtn.textContent = 'Ouvir Torcida';
+                
+                if (oscillator) {
+                    oscillator.stop();
+                }
+            }
+            
+            // Event Listeners
+            convertBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                if (text) {
+                    const convertedText = convertToCheerText(text);
+                    outputText.textContent = convertedText;
+                } else {
+                    outputText.textContent = "Por favor, digite algum texto para converter.";
+                }
+            });
+            
+            playBtn.addEventListener('click', function() {
+                const text = outputText.textContent;
+                if (text && text !== "O texto convertido aparecerá aqui..." && text !== "Por favor, digite algum texto para converter.") {
+                    playCheerAudio(text);
+                } else {
+                    alert("Converta um texto primeiro!");
+                }
+            });
+            
+            clearBtn.addEventListener('click', function() {
+                inputText.value = '';
+                outputText.textContent = 'O texto convertido aparecerá aqui...';
+                stopAudio();
+            });
+            
+            stopBtn.addEventListener('click', function() {
+                stopAudio();
+            });
+            
+            // Exemplo inicial
+            const exampleText = "ooooooooh o litraço volteouuuuu";
+            inputText.value = exampleText;
+            
+            // Converter automaticamente o exemplo
+            const convertedExample = convertToCheerText(exampleText);
+            outputText.textContent = convertedExample;
+        });
+    </script>
+</body>
+</html>
